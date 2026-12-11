@@ -11,6 +11,8 @@ import { NetworkRenderer } from "@ai/visualization/networkRenderer";
 import { Player } from "@entities/Player";
 import { ControlMode } from "@app-types/control.type";
 import { MAPS } from "@game/maps";
+import { randomTrainingSpawns } from "./spawn";
+import type { Vector2 } from "@utils/vector2";
 
 export class TrainingLoop {
     private generation: number;
@@ -88,12 +90,13 @@ export class TrainingLoop {
         this.seekerAgents.forEach((a) => a.resetFitness());
         this.hiderAgents.forEach((a) => a.resetFitness());
 
+        const spawns = this.pickSpawns();
         const players = [
             ...this.seekerAgents.map((agent, i) =>
-                this.createTrainingPlayer(Team.SEEKER, i, agent),
+                this.createTrainingPlayer(Team.SEEKER, i, agent, spawns.seekers[i]),
             ),
             ...this.hiderAgents.map((agent, i) =>
-                this.createTrainingPlayer(Team.HIDER, i, agent),
+                this.createTrainingPlayer(Team.HIDER, i, agent, spawns.hiders[i]),
             ),
         ];
 
@@ -123,10 +126,32 @@ export class TrainingLoop {
         );
     }
 
-    private createTrainingPlayer(team: Team, index: number, agent: Agent): Player {
+    /** Spawn tiles for this generation: random if CONFIG_IA.RANDOM_SPAWN, else the map's fixed spawns. */
+    private pickSpawns(): { seekers: Vector2[]; hiders: Vector2[] } {
+        const seekerCount = this.seekerAgents.length;
+        const hiderCount = this.hiderAgents.length;
+
+        if (CONFIG_IA.RANDOM_SPAWN) {
+            const spawns = randomTrainingSpawns(seekerCount, hiderCount);
+            if (spawns.minDistanceUsed < CONFIG_IA.MIN_SPAWN_DISTANCE_TILES) {
+                console.warn(
+                    `[spawn] gen ${this.generation}: min seeker-hider distance relaxed to ${spawns.minDistanceUsed} tiles`,
+                );
+            }
+            return spawns;
+        }
+
         const map = MAPS[this.config.mapId];
-        const spawns = team === Team.SEEKER ? map.spawns.seekers : map.spawns.hiders;
-        const pos = spawnToPixel(spawns[index % spawns.length]);
+        const fixed = (list: readonly Vector2[], count: number) =>
+            Array.from({ length: count }, (_, i) => list[i % list.length]);
+        return {
+            seekers: fixed(map.spawns.seekers, seekerCount),
+            hiders: fixed(map.spawns.hiders, hiderCount),
+        };
+    }
+
+    private createTrainingPlayer(team: Team, index: number, agent: Agent, spawn: Vector2): Player {
+        const pos = spawnToPixel(spawn);
         const id = `${team === Team.SEEKER ? "S" : "H"}${index + 1}`;
 
         return new Player(id, team, pos.x, pos.y, ControlMode.AI, undefined, agent);
