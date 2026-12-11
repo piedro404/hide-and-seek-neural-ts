@@ -134,13 +134,6 @@ function showTrainMenu(): void {
     });
 
     trainMenu
-        .querySelector("#btn-train-default")!
-        .addEventListener("click", () => {
-            hideAll();
-            showTrainConfig(TrainMode.DEFAULT);
-        });
-
-    trainMenu
         .querySelector("#btn-train-continue")!
         .addEventListener("click", () => {
             hideAll();

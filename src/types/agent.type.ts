@@ -1,8 +1,3 @@
-export enum AgentMode {
-    INFERENCE = "INFERENCE",
-    TRAINING = "TRAINING",
-}
-
 export const STORAGE_KEYS = {
     seekerAI: "has-neural:seeker",
     hiderAI: "has-neural:hider",

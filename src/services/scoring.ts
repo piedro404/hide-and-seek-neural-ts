@@ -2,14 +2,6 @@ import { CONFIG } from "@/config";
 import type { Score } from "@app-types/score.type";
 import type { Player } from "@entities/Player";
 
-export function createScore(): Score {
-    return {
-        seekers: 0,
-        hiders: 0,
-        tick: 0,
-    };
-}
-
 export function updateScoring(
     score: Score,
     hiders: Player[],

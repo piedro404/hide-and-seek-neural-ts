@@ -17,7 +17,6 @@ export interface MenuResult {
 
 export enum TrainMode {
     NEW      = "NEW",
-    DEFAULT  = "DEFAULT",
     CONTINUE = "CONTINUE",
 }
 

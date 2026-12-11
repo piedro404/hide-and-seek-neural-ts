@@ -210,15 +210,18 @@ export class TrainingLoop {
         this.seekerAgents = evolve(this.seekerAgents, Team.SEEKER);
         this.hiderAgents = evolve(this.hiderAgents, Team.HIDER);
 
+        const bestSeekerBrain = bestBrain(this.seekerAgents);
+        const bestHiderBrain = bestBrain(this.hiderAgents);
+
         saveBrain(Team.SEEKER, {
-            weights: bestBrain(this.seekerAgents).weights,
-            biases: bestBrain(this.seekerAgents).biases,
-            layers: bestBrain(this.seekerAgents).layers,
+            weights: bestSeekerBrain.weights,
+            biases: bestSeekerBrain.biases,
+            layers: bestSeekerBrain.layers,
         });
         saveBrain(Team.HIDER, {
-            weights: bestBrain(this.hiderAgents).weights,
-            biases: bestBrain(this.hiderAgents).biases,
-            layers: bestBrain(this.hiderAgents).layers,
+            weights: bestHiderBrain.weights,
+            biases: bestHiderBrain.biases,
+            layers: bestHiderBrain.layers,
         });
 
         saveGeneration(++this.generation);
