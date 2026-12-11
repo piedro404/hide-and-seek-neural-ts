@@ -49,7 +49,10 @@ function sameTile(seeker: Player, hider: Player): boolean {
 }
     
 export function updateVision(seekers: Player[], hiders: Player[]): void {
-    hiders.forEach(h => (h.spotted = false));
+    hiders.forEach(h => {
+        h.spotted = false;
+        h.seeing = [];
+    });
     seekers.forEach(s => (s.seeing = []));
 
     seekers.forEach(seeker => {
