@@ -22,7 +22,7 @@ const SEEKER_CONTROLS: Controls[] = [
     { up: "i", down: "k", left: "j", right: "l" },
 ];
 
-function spawnToPixel(spawn: Vector2): Vector2 {
+export function spawnToPixel(spawn: Vector2): Vector2 {
     return new Vector2(
         spawn.x * CONFIG.TILE + CONFIG.TILE / 2,
         spawn.y * CONFIG.TILE + CONFIG.TILE / 2

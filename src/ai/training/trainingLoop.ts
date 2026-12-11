@@ -1,4 +1,4 @@
-import { GameMode, TrainMode, type TrainConfig } from "@app-types/game.type";
+import { TrainMode, type TrainConfig } from "@app-types/game.type";
 import { Agent } from "../agent/agent";
 import { loadBrain, loadGeneration, saveBrain, saveGeneration } from "../model";
 import { Team } from "@app-types/team.type";
@@ -6,9 +6,11 @@ import { CONFIG_IA } from "@/config";
 import { Brain } from "../network/brain";
 import { createGameLoop, createGameState } from "@game/gameLoop";
 import { bestBrain, evolve } from "./evolution";
-import { createPlayers } from "@/modes";
+import { spawnToPixel } from "@/modes";
 import { NetworkRenderer } from "@ai/visualization/networkRenderer";
-import type { Player } from "@entities/Player";
+import { Player } from "@entities/Player";
+import { ControlMode } from "@app-types/control.type";
+import { MAPS } from "@game/maps";
 
 export class TrainingLoop {
     private generation: number;
@@ -87,26 +89,12 @@ export class TrainingLoop {
         this.hiderAgents.forEach((a) => a.resetFitness());
 
         const players = [
-            ...this.seekerAgents.map((agent, i) => {
-                const p = createPlayers({
-                    mode: GameMode.OBSERVE,
-                    mapId: this.config.mapId,
-                    playersPerTeam: 1,
-                })[1];
-                p.id = `S${i + 1}`;
-                p.agent = agent;
-                return p;
-            }),
-            ...this.hiderAgents.map((agent, i) => {
-                const p = createPlayers({
-                    mode: GameMode.OBSERVE,
-                    mapId: this.config.mapId,
-                    playersPerTeam: 1,
-                })[0];
-                p.id = `H${i + 1}`;
-                p.agent = agent;
-                return p;
-            }),
+            ...this.seekerAgents.map((agent, i) =>
+                this.createTrainingPlayer(Team.SEEKER, i, agent),
+            ),
+            ...this.hiderAgents.map((agent, i) =>
+                this.createTrainingPlayer(Team.HIDER, i, agent),
+            ),
         ];
 
         this.currentPlayers = players;
@@ -133,6 +121,15 @@ export class TrainingLoop {
             },
             this.highlightSet,
         );
+    }
+
+    private createTrainingPlayer(team: Team, index: number, agent: Agent): Player {
+        const map = MAPS[this.config.mapId];
+        const spawns = team === Team.SEEKER ? map.spawns.seekers : map.spawns.hiders;
+        const pos = spawnToPixel(spawns[index % spawns.length]);
+        const id = `${team === Team.SEEKER ? "S" : "H"}${index + 1}`;
+
+        return new Player(id, team, pos.x, pos.y, ControlMode.AI, undefined, agent);
     }
 
     private updateHighlights(): void {
