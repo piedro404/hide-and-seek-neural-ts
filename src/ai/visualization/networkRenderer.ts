@@ -1,4 +1,6 @@
 import type { Brain } from "@ai/network/brain";
+import { CONFIG_IA } from "@/config";
+import { INPUT_SIZE } from "@ai/input";
 
 interface InputGroup {
     label: string;
@@ -7,14 +9,22 @@ interface InputGroup {
 }
 
 const INPUT_GROUPS: InputGroup[] = [
-    { label: "cone rays", count: 14, color: "#4488ff" },
-    { label: "navigation", count: 32, color: "#44ffaa" },
+    { label: "cone rays", count: CONFIG_IA.RAYS_PER_PLAYER * 2, color: "#4488ff" },
+    { label: "navigation", count: CONFIG_IA.NAV_RAYS * 2, color: "#44ffaa" },
     { label: "position", count: 2, color: "#44bb88" },
     { label: "spotted", count: 1, color: "#ff4444" },
     { label: "in bush", count: 1, color: "#44aa44" },
     { label: "seeing", count: 1, color: "#ffcc44" },
     { label: "nearest", count: 5, color: "#aa44ff" },
+    { label: "velocity", count: 2, color: "#ff88cc" },
 ];
+
+const groupsTotal = INPUT_GROUPS.reduce((sum, g) => sum + g.count, 0);
+if (groupsTotal !== INPUT_SIZE) {
+    console.warn(
+        `[networkRenderer] INPUT_GROUPS sum to ${groupsTotal}, but INPUT_SIZE is ${INPUT_SIZE}`,
+    );
+}
 
 const OUTPUT_LABELS = ["⬆️", "⬇️", "⬅️", "➡️"];
 const BG = "#0d0d18";
