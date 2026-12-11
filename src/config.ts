@@ -25,4 +25,6 @@ export const CONFIG_IA = {
     TRAIN_SPEED: 5,
     NAV_RAYS: 16,
     NAV_RANGE_TILES: 6,
+    RANDOM_SPAWN: true,
+    MIN_SPAWN_DISTANCE_TILES: 8,
 };
