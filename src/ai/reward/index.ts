@@ -25,22 +25,6 @@ export function seekerReward(player: Player, prev: Vector2 | null): number {
         reward += 1.0;
     }
 
-    const nearest = player.seeing
-        .filter((h) => !h.inBush)
-        .sort(
-            (a, b) =>
-                player.position.distanceTo(a.position) -
-                player.position.distanceTo(b.position),
-        )[0];
-
-    if (nearest && prev) {
-        const distNow = player.position.distanceTo(nearest.position);
-        const distPrev = prev.distanceTo(nearest.position);
-        if (distNow < distPrev) {
-            reward += 0.5;
-        }
-    }
-
     if (player.inBush) reward += 0.05;
 
     reward -= 0.05;

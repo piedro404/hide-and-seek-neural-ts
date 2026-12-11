@@ -68,15 +68,17 @@ export class Agent {
 
         applyAgentInput(player, this.outputs);
 
-        const nearest = player.seeing.filter((h) => !h.inBush)[0];
-        if (nearest) {
-            const distNow = player.position.distanceTo(nearest.position);
-            if (distNow < this.prevDistToNearest) {
-                this.addFitness(0.3);
+        if (player.team === Team.SEEKER) {
+            const nearest = player.seeing.filter((h) => !h.inBush)[0];
+            if (nearest) {
+                const distNow = player.position.distanceTo(nearest.position);
+                if (distNow < this.prevDistToNearest) {
+                    this.addFitness(0.3);
+                }
+                this.prevDistToNearest = distNow;
+            } else {
+                this.prevDistToNearest = Infinity;
             }
-            this.prevDistToNearest = distNow;
-        } else {
-            this.prevDistToNearest = Infinity;
         }
 
         const tileKey = `${Math.floor(player.position.x / CONFIG.TILE)},${Math.floor(player.position.y / CONFIG.TILE)}`;
