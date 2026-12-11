@@ -1,8 +1,8 @@
 import { CONFIG } from "@/config";
-import { VISION_CONFIG, type VisionCone } from "@app-types/vision.type";
+import { VISION_CONFIG } from "@app-types/vision.type";
 import type { Player } from "@entities/Player";
 import { isObstacle } from "@game/map";
-import { Vector2 } from "@utils/vector2";
+import type { Vector2 } from "@utils/vector2";
 
 function hasLineOfSight(from: Vector2, to: Vector2): boolean {
     const distance = from.distanceTo(to);
